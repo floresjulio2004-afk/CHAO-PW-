@@ -63,5 +63,17 @@
         "rol": "docente",
         "tema": "claro",
         "especialidad": "Modelado Orientado a Objetos"
+    },
+    {
+        "id_usuario": "USR-561a0d98-5a0f-43ac-a82a-98ec0c4e4c3b",
+        "nombre": "Ana Prueba",
+        "cedula": "1310000099",
+        "correo": "e1310000099@live.uleam.edu.ec",
+        "contrasena_hash": "scrypt:32768:8:1$j0xgDl6acyzE93ld$4dc74280478f8cf229b8851777f8f298f5040c281cd9280f984820274b8a6dab51253446970552241b182bfa6922e222168b6c5c09e4ccf81c0dd149296c2534",
+        "rol": "estudiante",
+        "tema": "claro",
+        "id_carrera": "CAR-SOF",
+        "id_nivel": "NIV-3",
+        "id_paralelo": "PAR-B"
     }
 ]
