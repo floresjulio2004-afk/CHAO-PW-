@@ -34,6 +34,7 @@
         {"id_paralelo": "PAR-B", "nombre": "B", "descripcion": "Paralelo B"}
     ],
     "periodos": [
-        {"id_periodo": "PER-2026-2", "nombre": "2026-2", "fecha_inicio": "2026-10-05", "fecha_fin": "2027-02-19", "estado": "activo"}
+        {"id_periodo": "PER-2026-2", "nombre": "2026-2", "fecha_inicio": "2026-10-05", "fecha_fin": "2027-02-19", "estado": "activo"},
+        {"id_periodo": "PER-2027-1", "nombre": "2027-1 (inactivo)", "fecha_inicio": "2027-03-01", "fecha_fin": "2027-07-30", "estado": "inactivo"}
     ]
 }

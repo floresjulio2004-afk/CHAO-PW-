@@ -1,12 +1,16 @@
 import zlib
+from services.reglas_conflicto import ReglaConflicto
 
 
 class HorarioService:
-    def __init__(self, horario_repository, asignatura_repository, aula_repository, usuario_repository):
+    def __init__(self, horario_repository, asignatura_repository, aula_repository, usuario_repository, reglas):
+        if not reglas or not all(isinstance(regla, ReglaConflicto) for regla in reglas):
+            raise TypeError("Las reglas deben ser objetos ReglaConflicto.")
         self.__horario_repository = horario_repository
         self.__asignatura_repository = asignatura_repository
         self.__aula_repository = aula_repository
         self.__usuario_repository = usuario_repository
+        self.__reglas = list(reglas)
 
 
     def clases_de_estudiante(self, id_estudiante):
@@ -72,24 +76,12 @@ class HorarioService:
                 for existente in otro.tiempos:
                     if not self.__se_superponen(nuevo, existente):
                         continue
-                    if otro.id_paralelo == horario.id_paralelo:
-                        raise ValueError(self.__mensaje(
-                            "El paralelo ya tiene clase",
-                            existente,
-                            materia
-                        ))
-                    if otro.id_docente == horario.id_docente:
-                        raise ValueError(self.__mensaje(
-                            "El docente ya tiene clase",
-                            existente,
-                            materia
-                        ))
-                    if existente.id_aula == nuevo.id_aula:
-                        raise ValueError(self.__mensaje(
-                            f"El aula {nuevo.id_aula} ya está ocupada",
-                            existente,
-                            materia
-                        ))
+                    for regla in self.__reglas:
+                        motivo = regla.revisar(horario, otro, nuevo, existente)
+                        if motivo:
+                            raise ValueError(
+                                self.__mensaje(motivo, existente, materia)
+                            )
 
 
     def __nombres_de_asignaturas(self):
