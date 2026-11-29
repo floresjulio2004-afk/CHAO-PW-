@@ -13,14 +13,42 @@ class CoordinadorService:
         self.__horario_service = horario_service
         self.__fabrica_constructor = fabrica_constructor
 
-
     def crear_horario(self, horario):
-        self.__validar_referencias(horario)
-        self.__validar_periodo_activo(horario)
-        self.__validar_jornada(horario)
-        self.__horario_service.validar_conflictos(horario)
-        self.__validar_duplicado(horario)
+        self.__validar(horario)
         return self.__horario_repository.guardar(horario)
+
+
+    def modificar_horario(self, id_horario, datos):
+        existente = self.__horario_repository.obtener_por_id(id_horario)
+        if existente is None:
+            raise ValueError("No se encontró el horario.")
+        horario = self.__construir(datos, id_horario, existente.estado)
+        self.__validar(horario)
+        return self.__horario_repository.actualizar(horario)
+
+
+    def consultar_horario(self, id_horario):
+        """Un horario como diccionario, listo para llenar el formulario."""
+        horario = self.__horario_repository.obtener_por_id(id_horario)
+        if horario is None:
+            return None
+        return {
+            "id_horario": horario.id_horario,
+            "id_asignatura": horario.id_asignatura,
+            "id_paralelo": horario.id_paralelo,
+            "id_periodo": horario.id_periodo,
+            "id_docente": horario.id_docente,
+            "observacion": horario.observacion,
+            "tiempos": [
+                {
+                    "dia": tiempo.dia,
+                    "hora_inicio": tiempo.hora_inicio,
+                    "hora_fin": tiempo.hora_fin,
+                    "id_aula": tiempo.id_aula
+                }
+                for tiempo in horario.tiempos
+            ]
+        }
 
 
     def consultar_horarios(self):
@@ -78,39 +106,7 @@ class CoordinadorService:
 
 
     def generar_horario(self, datos):
-        constructor = (
-            self.__fabrica_constructor()
-            .con_asignatura(datos.get("id_asignatura"))
-            .con_paralelo(datos.get("id_paralelo"))
-            .con_periodo(datos.get("id_periodo"))
-            .con_docente(datos.get("id_docente"))
-            .con_observacion(datos.get("observacion"))
-        )
-        for tiempo in datos.get("tiempos", []):
-            constructor.agregar_tiempo(
-                tiempo.get("dia"),
-                tiempo.get("hora_inicio"),
-                tiempo.get("hora_fin"),
-                tiempo.get("id_aula")
-            )
-        return self.crear_horario(constructor.construir())
-
-
-    def consultar_aulas(self):
-        return self.__aula_repository.obtener_todos()
-
-
-    def consultar_asignaturas(self):
-        return self.__asignatura_repository.obtener_todos()
-
-
-    def consultar_paralelos(self):
-        return self.__paralelo_repository.obtener_todos()
-
-
-    def consultar_periodos(self):
-        return self.__periodo_repository.obtener_todos()
-
+        return self.crear_horario(self.__construir(datos))
 
     def consultar_docentes(self):
         docentes = [
@@ -123,6 +119,35 @@ class CoordinadorService:
             if usuario.get("rol") == "docente"
         ]
         return sorted(docentes, key=lambda docente: docente["nombre"].lower())
+
+    def __construir(self, datos, id_horario=None, estado="activo"):
+        constructor = (
+            self.__fabrica_constructor()
+            .con_id(id_horario)
+            .con_asignatura(datos.get("id_asignatura"))
+            .con_paralelo(datos.get("id_paralelo"))
+            .con_periodo(datos.get("id_periodo"))
+            .con_docente(datos.get("id_docente"))
+            .con_estado(estado)
+            .con_observacion(datos.get("observacion"))
+        )
+        for tiempo in datos.get("tiempos", []):
+            constructor.agregar_tiempo(
+                tiempo.get("dia"),
+                tiempo.get("hora_inicio"),
+                tiempo.get("hora_fin"),
+                tiempo.get("id_aula")
+            )
+        return constructor.construir()
+
+
+    def __validar(self, horario):
+        """Las mismas reglas al crear y al modificar, en este orden."""
+        self.__validar_referencias(horario)
+        self.__validar_periodo_activo(horario)
+        self.__validar_jornada(horario)
+        self.__horario_service.validar_conflictos(horario)
+        self.__validar_duplicado(horario)
 
 
     def __validar_referencias(self, horario):
@@ -145,7 +170,7 @@ class CoordinadorService:
         if periodo.estado != "activo":
             raise ValueError(
                 f"El periodo {periodo.nombre} no está activo. "
-                "Solo se pueden crear horarios en un periodo activo."
+                "Solo se pueden crear o modificar horarios en un periodo activo."
             )
 
 
