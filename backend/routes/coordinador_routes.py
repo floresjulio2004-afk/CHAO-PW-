@@ -8,16 +8,24 @@ NUMERO_FILAS_SESION = 3
 CAMPOS_FILA = ("dia", "hora_inicio", "hora_fin", "aula")
 
 
-def crear_blueprint_coordinador(coordinador_service):
+def crear_blueprint_coordinador(coordinador_facade):
     bp = Blueprint(
         "coord_horarios",
         __name__,
         url_prefix="/coordinador/horarios"
     )
+    servicio = coordinador_facade.horarios
 
 
     def fila_vacia():
         return {campo: "" for campo in CAMPOS_FILA}
+
+
+    def completar_filas(filas):
+        filas = list(filas)
+        while len(filas) < NUMERO_FILAS_SESION:
+            filas.append(fila_vacia())
+        return filas
 
 
     def leer_filas(formulario):
@@ -26,9 +34,7 @@ def crear_blueprint_coordinador(coordinador_service):
             {campo: valor.strip() for campo, valor in zip(CAMPOS_FILA, valores)}
             for valores in zip_longest(*columnas, fillvalue="")
         ]
-        while len(filas) < NUMERO_FILAS_SESION:
-            filas.append(fila_vacia())
-        return filas
+        return completar_filas(filas)
 
 
     def leer_datos(formulario, filas):
@@ -51,44 +57,89 @@ def crear_blueprint_coordinador(coordinador_service):
         }
 
 
+    def mostrar(plantilla, formulario, error, boton, **extra):
+        return render_template(
+            plantilla,
+            nombre=session["nombre"],
+            dias=DIAS_SEMANA,
+            formulario=formulario,
+            error=error,
+            boton=boton,
+            **coordinador_facade.datos_formulario_horario(),
+            **extra
+        )
+
+
     @bp.route("/", methods=["GET", "POST"])
     @rol_requerido("coordinador")
     def gestionar():
         error = None
-        formulario = {
-            "filas": [fila_vacia() for _ in range(NUMERO_FILAS_SESION)],
-        }
+        formulario = {"filas": completar_filas([])}
         if request.method == "POST":
             filas = leer_filas(request.form)
             formulario = request.form.to_dict()
             formulario["filas"] = filas
             try:
-                coordinador_service.generar_horario(
-                    leer_datos(request.form, filas)
-                )
+                servicio.generar_horario(leer_datos(request.form, filas))
                 flash("Horario creado correctamente.", "ok")
                 return redirect(url_for("coord_horarios.gestionar"))
             except ValueError as excepcion:
                 error = str(excepcion)
-        return render_template(
+        return mostrar(
             "coordinador_horarios.html",
-            nombre=session["nombre"],
-            dias=DIAS_SEMANA,
-            asignaturas=coordinador_service.consultar_asignaturas(),
-            paralelos=coordinador_service.consultar_paralelos(),
-            periodos=coordinador_service.consultar_periodos(),
-            aulas=coordinador_service.consultar_aulas(),
-            docentes=coordinador_service.consultar_docentes(),
-            horarios=coordinador_service.consultar_horarios(),
-            formulario=formulario,
-            error=error
+            formulario,
+            error,
+            "Crear horario",
+            horarios=servicio.consultar_horarios()
+        )
+
+
+    @bp.route("/<id_horario>/editar", methods=["GET", "POST"])
+    @rol_requerido("coordinador")
+    def editar(id_horario):
+        horario = servicio.consultar_horario(id_horario)
+        if horario is None:
+            flash("No se encontró el horario.", "error")
+            return redirect(url_for("coord_horarios.gestionar"))
+        error = None
+        formulario = dict(horario)
+        filas_actuales = [
+            {
+                "dia": tiempo["dia"],
+                "hora_inicio": tiempo["hora_inicio"],
+                "hora_fin": tiempo["hora_fin"],
+                "aula": tiempo["id_aula"]
+            }
+            for tiempo in horario["tiempos"]
+        ]
+       
+        formulario["filas"] = completar_filas(filas_actuales + [fila_vacia()])
+        if request.method == "POST":
+            filas = leer_filas(request.form)
+            formulario = request.form.to_dict()
+            formulario["filas"] = filas
+            try:
+                servicio.modificar_horario(
+                    id_horario,
+                    leer_datos(request.form, filas)
+                )
+                flash("Horario actualizado.", "ok")
+                return redirect(url_for("coord_horarios.gestionar"))
+            except ValueError as excepcion:
+                error = str(excepcion)
+        return mostrar(
+            "coordinador_horario_editar.html",
+            formulario,
+            error,
+            "Guardar cambios",
+            id_horario=id_horario
         )
 
 
     @bp.route("/<id_horario>/eliminar", methods=["POST"])
     @rol_requerido("coordinador")
     def eliminar(id_horario):
-        if coordinador_service.eliminar_horario(id_horario):
+        if servicio.eliminar_horario(id_horario):
             flash("Horario eliminado.", "ok")
         else:
             flash("No se encontró el horario.", "error")
