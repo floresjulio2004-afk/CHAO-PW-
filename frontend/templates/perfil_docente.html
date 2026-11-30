@@ -9,7 +9,25 @@
 </section>
 
 <section>
-    <article><h3>Mi horario</h3><p>Consulta de tu horario de clases.</p></article>
-    <article><h3>Mis asignaturas</h3><p>Asignaturas y docentes del periodo.</p></article>
+    <a class="opcion" href="{{ url_for('docente.horario') }}">
+        <h3>Mi horario</h3>
+        <p>Consulta tus clases de la semana.</p>
+    </a>
+    <a class="opcion" href="{{ url_for('docente.asignaturas') }}">
+        <h3>Mis asignaturas</h3>
+        <p>Consulta las asignaturas que impartes y a qué paralelos.</p>
+    </a>
+    <a class="opcion" href="{{ url_for('docente.aulas') }}">
+        <h3>Mis aulas</h3>
+        <p>Consulta las aulas que tienes asignadas.</p>
+    </a>
+    <a class="opcion" href="{{ url_for('docente.disponibilidad') }}">
+        <h3>Mi disponibilidad</h3>
+        <p>Consulta en qué horas del día estás libre.</p>
+    </a>
+    <a class="opcion" href="{{ url_for('docente.incidencias') }}">
+        <h3>Incidencias</h3>
+        <p>Reporta un problema y revisa en qué estado está.</p>
+    </a>
 </section>
 {% endblock %}
