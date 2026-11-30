@@ -1,9 +1,15 @@
 from datetime import datetime
+from models.estado_incidencia import estado_desde_nombre
+
+
+TIPOS_INCIDENCIA = ("aula", "horario", "equipo", "otro")
+LONGITUD_MAXIMA_DESCRIPCION = 500
 
 
 class Incidencia:
-    def __init__(self, id_incidencia, descripcion, fecha, tipo, estado):
+    def __init__(self, id_incidencia, id_docente, descripcion, fecha, tipo, estado="pendiente"):
         self.id_incidencia = id_incidencia
+        self.id_docente = id_docente
         self.descripcion = descripcion
         self.fecha = fecha
         self.tipo = tipo
@@ -23,6 +29,18 @@ class Incidencia:
 
 
     @property
+    def id_docente(self):
+        return self.__id_docente
+
+
+    @id_docente.setter
+    def id_docente(self, id_docente):
+        if id_docente is None or not str(id_docente).strip():
+            raise ValueError("La incidencia debe pertenecer a un docente.")
+        self.__id_docente = str(id_docente).strip()
+
+
+    @property
     def descripcion(self):
         return self.__descripcion
 
@@ -31,7 +49,12 @@ class Incidencia:
     def descripcion(self, descripcion):
         if not isinstance(descripcion, str) or not descripcion.strip():
             raise ValueError("La descripción no puede quedar vacía.")
-        self.__descripcion = descripcion.strip()
+        descripcion = descripcion.strip()
+        if len(descripcion) > LONGITUD_MAXIMA_DESCRIPCION:
+            raise ValueError(
+                f"La descripción no puede superar los {LONGITUD_MAXIMA_DESCRIPCION} caracteres."
+            )
+        self.__descripcion = descripcion
 
 
     @property
@@ -59,8 +82,8 @@ class Incidencia:
 
     @tipo.setter
     def tipo(self, tipo):
-        if not isinstance(tipo, str) or not tipo.strip():
-            raise ValueError("El tipo de incidencia no puede quedar vacío.")
+        if not isinstance(tipo, str) or tipo.strip().lower() not in TIPOS_INCIDENCIA:
+            raise ValueError("Elige un tipo de incidencia válido.")
         self.__tipo = tipo.strip().lower()
 
 
@@ -71,6 +94,13 @@ class Incidencia:
 
     @estado.setter
     def estado(self, estado):
-        if not isinstance(estado, str) or not estado.strip():
-            raise ValueError("El estado no puede quedar vacío.")
-        self.__estado = estado.strip().lower()
+        self.__estado = estado_desde_nombre(estado).nombre
+
+
+    @property
+    def estado_actual(self):
+        return estado_desde_nombre(self.__estado)
+
+
+    def avanzar(self):
+        self.__estado = self.estado_actual.siguiente().nombre
