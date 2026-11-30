@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block titulo %}Perfil de coordinador | C.H.A.O.{% endblock %}
 
@@ -9,10 +10,29 @@
 </section>
 
 <section>
-    <a class="opcion" href="{{ url_for('coord_horarios.gestionar') }}">
+    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_horarios.gestionar') }}">
         <h3>Gestión de horarios</h3>
-        <p>Crea horarios con sus sesiones, asigna docente y aulas, e inscribe estudiantes.</p>
+        <p>Crea y edita horarios con sus sesiones, y asigna docente, paralelo y aulas.</p>
     </a>
-    <article><h3>Aulas y asignaturas</h3><p>Administración de aulas, asignaturas y paralelos.</p></article>
+
+    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='asignaturas') }}">
+        <h3>Asignaturas</h3>
+        <p>Crea, edita y elimina asignaturas.</p>
+    </a>
+
+    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='aulas') }}">
+        <h3>Aulas</h3>
+        <p>Administra aulas y laboratorios.</p>
+    </a>
+
+    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='paralelos') }}">
+        <h3>Paralelos</h3>
+        <p>Administra los paralelos de los estudiantes.</p>
+    </a>
+
+    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='periodos') }}">
+        <h3>Períodos académicos</h3>
+        <p>Crea períodos y elige cuál está activo.</p>
+    </a>
 </section>
 {% endblock %}
