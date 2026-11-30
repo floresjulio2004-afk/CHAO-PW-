@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Editar horario | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/coordinador.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('coord_horarios.gestionar') }}">← Volver a horarios</a>
+
+<section class="panel">
+    <h3>Editar horario</h3>
+    <p>Se aplican las mismas validaciones que al crear. Las filas vacías se ignoran.</p>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% include "_form_horario.html" %}
+</section>
+{% endblock %}
