@@ -1,14 +1,20 @@
 from pathlib import Path
+from threading import RLock
 from models.usuario import Usuario
 from repositories.almacen_json import AlmacenJson
 from repositories.usuario_repository import UsuarioRepository
-
 
 class UsuarioJsonRepository(UsuarioRepository):
     CAMPOS_PROTEGIDOS = {
         "id_usuario",
         "rol",
         "contrasena_hash"
+    }
+    VALIDADORES={
+        "nombre": Usuario.estructurar_nombre,
+        "cedula": Usuario.validar_cedula,
+        "correo": Usuario.estructurar_correo,
+        "tema": Usuario.estructurar_tema
     }
 
 
