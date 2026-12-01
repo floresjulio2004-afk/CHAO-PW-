@@ -9,4 +9,4 @@ def CreadorUsuario(self, fabrica, nombre, cedula, correo, contrasena_hash, *, te
             **datos
         )
         usuario.personalizar_interfaz(tema)
-        return self.crear_usuario(usuario)
+        return self.crear_usuario(usuario) 
