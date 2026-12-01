@@ -23,7 +23,7 @@ class UsuarioRepository(ABC):
 
 
     @abstractmethod
-    def actualizar(self, id_usuario, datos):
+    def actualizar(self, id_usuario, datos, *, contrasena_hash=None):
         pass
 
 

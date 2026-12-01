@@ -1,153 +1,113 @@
 from pathlib import Path
 from threading import RLock
+
 from models.usuario import Usuario
 from repositories.almacen_json import AlmacenJson
 from repositories.usuario_repository import UsuarioRepository
 
+
 class UsuarioJsonRepository(UsuarioRepository):
-    CAMPOS_PROTEGIDOS = {
-        "id_usuario",
-        "rol",
-        "contrasena_hash"
-    }
-    VALIDADORES={
+    CAMPOS_PROTEGIDOS = {"id_usuario", "rol", "contrasena_hash"}
+    VALIDADORES = {
         "nombre": Usuario.estructurar_nombre,
         "cedula": Usuario.validar_cedula,
         "correo": Usuario.estructurar_correo,
-        "tema": Usuario.estructurar_tema
+        "tema": Usuario.estructurar_tema,
     }
 
-
-    def __init__(self, ruta_archivo=None):
-        if ruta_archivo is None:
-            ruta_archivo = (
-                Path(__file__).resolve().parent.parent
-                / "data"
-                / "usuarios.json"
-            )
+    def __init__(self, ruta_archivo=None, *, bloqueo=None):
+        ruta_archivo = ruta_archivo or Path(__file__).resolve().parents[1] / "data" / "usuarios.json"
         self.__almacen = AlmacenJson(ruta_archivo, list)
-
+        self.__bloqueo = bloqueo if bloqueo is not None else RLock()
 
     def obtener_todos(self):
         return self.__almacen.leer()
 
-
     def obtener_por_id(self, id_usuario):
-        return next(
-            (
-                usuario for usuario in self.__almacen.leer()
-                if usuario.get("id_usuario") == id_usuario
-            ),
-            None
-        )
-
+        return next((u for u in self.obtener_todos() if u.get("id_usuario") == id_usuario), None)
 
     def obtener_por_correo(self, correo):
         if not isinstance(correo, str):
             return None
         correo = correo.strip().lower()
-        return next(
-            (
-                usuario for usuario in self.__almacen.leer()
-                if isinstance(usuario.get("correo"), str)
-                and usuario["correo"].strip().lower() == correo
-            ),
-            None
-        )
-
+        return next((u for u in self.obtener_todos() if self.__valor(u, "correo") == correo), None)
 
     def guardar(self, usuario):
         if isinstance(usuario, Usuario):
-            usuario_guardado = {
-                "id_usuario": usuario.id_usuario,
-                "nombre": usuario.nombre,
-                "cedula": usuario.cedula,
-                "correo": usuario.correo,
-                "contrasena_hash": usuario.contrasena_hash,
-                "rol": usuario.rol,
-                "tema": usuario.tema
-            }
-            usuario_guardado.update(usuario.datos_adicionales())
+            registro = {campo: getattr(usuario, campo) for campo in (
+                "id_usuario", "nombre", "cedula", "correo", "contrasena_hash", "rol", "tema"
+            )}
+            registro.update(usuario.datos_adicionales())
         elif isinstance(usuario, dict):
-            usuario_guardado = usuario.copy()
+            registro = usuario.copy()
         else:
-            raise TypeError(
-                "El usuario debe ser un objeto Usuario o un diccionario."
-            )
-        campos_obligatorios = (
-            "id_usuario",
-            "nombre",
-            "cedula",
-            "correo",
-            "contrasena_hash",
-            "rol"
-        )
-        for campo in campos_obligatorios:
-            valor = usuario_guardado.get(campo)
+            raise TypeError("El usuario debe ser un objeto Usuario o un diccionario.")
+
+        for campo in self.CAMPOS_PROTEGIDOS:
+            valor = registro.get(campo)
             if not isinstance(valor, str) or not valor.strip():
-                raise ValueError(
-                    f"El campo {campo} no puede quedar vacío."
-                )
-        usuarios = self.__almacen.leer()
-        correo = usuario_guardado["correo"].strip().lower()
-        if any(
-            u.get("correo", "").strip().lower() == correo
-            for u in usuarios
-            if isinstance(u.get("correo"), str)
-        ):
-            raise ValueError("Ya existe un usuario con ese correo.")
-        cedula = usuario_guardado["cedula"].strip()
-        if any(u.get("cedula") == cedula for u in usuarios):
-            raise ValueError("Ya existe un usuario con esa cédula.")
-        id_usuario = usuario_guardado["id_usuario"].strip()
-        if any(u.get("id_usuario") == id_usuario for u in usuarios):
-            raise ValueError("Ya existe un usuario con ese ID.")
-        usuario_guardado["correo"] = correo
-        usuario_guardado["cedula"] = cedula
-        usuario_guardado["id_usuario"] = id_usuario
-        usuarios.append(usuario_guardado)
-        self.__almacen.guardar(usuarios)
-        return usuario_guardado
+                raise ValueError(f"El campo {campo} no puede quedar vacío.")
+            registro[campo] = valor.strip()
 
+        registro.setdefault("tema", "claro")
+        for campo, validar in self.VALIDADORES.items():
+            registro[campo] = validar(registro.get(campo))
 
-    def actualizar(self, id_usuario, datos):
+        with self.__bloqueo:
+            usuarios = self.obtener_todos()
+            self.__validar_unicos(usuarios, registro, ("correo", "cedula", "id_usuario"))
+            usuarios.append(registro)
+            self.__almacen.guardar(usuarios)
+        return registro
+
+    def actualizar(self, id_usuario, datos, *, contrasena_hash=None):
         if not isinstance(datos, dict):
             raise TypeError("Los datos deben ser un diccionario.")
-        campos_protegidos = self.CAMPOS_PROTEGIDOS.intersection(datos)
-        if campos_protegidos:
-            raise ValueError(
-                "No se pueden modificar estos campos: "
-                + ", ".join(sorted(campos_protegidos))
-            )
-        usuarios = self.__almacen.leer()
-        for indice, usuario in enumerate(usuarios):
-            if usuario.get("id_usuario") == id_usuario:
-                usuario_actualizado = {**usuario, **datos}
-                correo = usuario_actualizado.get("correo")
-                if not isinstance(correo, str) or not correo.strip():
-                    raise ValueError("El correo debe ser válido.")
-                correo = correo.strip().lower()
-                if any(
-                    otro.get("correo", "").strip().lower() == correo
-                    for posicion, otro in enumerate(usuarios)
-                    if posicion != indice
-                    and isinstance(otro.get("correo"), str)
-                ):
-                    raise ValueError("Ya existe otro usuario con ese correo.")
-                usuario_actualizado["correo"] = correo
-                usuarios[indice] = usuario_actualizado
+        protegidos = self.CAMPOS_PROTEGIDOS.intersection(datos)
+        if protegidos:
+            raise ValueError("No se pueden modificar estos campos: " + ", ".join(sorted(protegidos)))
+
+        with self.__bloqueo:
+            usuarios = self.obtener_todos()
+            for indice, usuario in enumerate(usuarios):
+                if usuario.get("id_usuario") != id_usuario:
+                    continue
+                cambios = datos.copy()
+                for campo, validar in self.VALIDADORES.items():
+                    if campo in cambios and cambios[campo] != usuario.get(campo):
+                        cambios[campo] = validar(cambios[campo])
+                otros = (otro for posicion, otro in enumerate(usuarios) if posicion != indice)
+                unicos = [campo for campo in ("correo", "cedula")
+                          if campo in cambios and cambios[campo] != usuario.get(campo)]
+                self.__validar_unicos(otros, cambios, unicos)
+                if contrasena_hash is not None:
+                    cambios["contrasena_hash"] = contrasena_hash
+                actualizado = {**usuario, **cambios}
+                usuarios[indice] = actualizado
                 self.__almacen.guardar(usuarios)
-                return usuario_actualizado
+                return actualizado
         return None
 
-
     def eliminar(self, id_usuario):
-        usuarios = self.__almacen.leer()
-        restantes = [
-            usuario for usuario in usuarios
-            if usuario.get("id_usuario") != id_usuario
-        ]
-        if len(restantes) == len(usuarios):
-            return False
-        self.__almacen.guardar(restantes)
+        with self.__bloqueo:
+            usuarios = self.obtener_todos()
+            restantes = [u for u in usuarios if u.get("id_usuario") != id_usuario]
+            if len(restantes) == len(usuarios):
+                return False
+            self.__almacen.guardar(restantes)
         return True
+
+    @staticmethod
+    def __valor(usuario, campo):
+        valor = usuario.get(campo)
+        if isinstance(valor, str):
+            return valor.strip().lower() if campo == "correo" else valor.strip()
+        return None
+
+    @classmethod
+    def __validar_unicos(cls, usuarios, registro, campos):
+        etiquetas = {"correo": "correo", "cedula": "número de cédula", "id_usuario": "ID"}
+        for usuario in usuarios:
+            for campo in campos:
+                if cls.__valor(usuario, campo) == registro[campo]:
+                    raise ValueError(f"Ya existe un usuario con ese {etiquetas[campo]}.")
