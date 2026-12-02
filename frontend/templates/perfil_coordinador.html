@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 {% block titulo %}Perfil de coordinador | C.H.A.O.{% endblock %}
 
@@ -6,33 +5,32 @@
 <section>
     <h2>Perfil de coordinador</h2>
     <p>Bienvenido, <strong>{{ nombre }}</strong></p>
-    <a class="salir" href="{{ url_for('logout') }}">Cerrar sesión</a>
 </section>
 
 <section>
-    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_horarios.gestionar') }}">
+    <a class="opcion" href="{{ url_for('coord_horarios.gestionar') }}">
         <h3>Gestión de horarios</h3>
         <p>Crea y edita horarios con sus sesiones, y asigna docente, paralelo y aulas.</p>
     </a>
-
-    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='asignaturas') }}">
+    <a class="opcion" href="{{ url_for('coord_catalogos.gestionar', clave='asignaturas') }}">
         <h3>Asignaturas</h3>
         <p>Crea, edita y elimina asignaturas.</p>
     </a>
-
-    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='aulas') }}">
+    <a class="opcion" href="{{ url_for('coord_catalogos.gestionar', clave='aulas') }}">
         <h3>Aulas</h3>
         <p>Administra aulas y laboratorios.</p>
     </a>
-
-    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='paralelos') }}">
+    <a class="opcion" href="{{ url_for('coord_catalogos.gestionar', clave='paralelos') }}">
         <h3>Paralelos</h3>
         <p>Administra los paralelos de los estudiantes.</p>
     </a>
-
-    <a class="opcion" style="margin-bottom: 15px;" href="{{ url_for('coord_catalogos.gestionar', clave='periodos') }}">
+    <a class="opcion" href="{{ url_for('coord_catalogos.gestionar', clave='periodos') }}">
         <h3>Períodos académicos</h3>
         <p>Crea períodos y elige cuál está activo.</p>
+    </a>
+    <a class="opcion" href="{{ url_for('coord_incidencias.gestionar') }}">
+        <h3>Incidencias</h3>
+        <p>Revisa los problemas que reportan los docentes y actualiza su estado.</p>
     </a>
 </section>
 {% endblock %}
