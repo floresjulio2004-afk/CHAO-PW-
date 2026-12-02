@@ -13,6 +13,7 @@ class CoordinadorService:
         self.__horario_service = horario_service
         self.__fabrica_constructor = fabrica_constructor
 
+
     def crear_horario(self, horario):
         self.__validar(horario)
         return self.__horario_repository.guardar(horario)
@@ -108,6 +109,7 @@ class CoordinadorService:
     def generar_horario(self, datos):
         return self.crear_horario(self.__construir(datos))
 
+
     def consultar_docentes(self):
         docentes = [
             {
@@ -119,6 +121,7 @@ class CoordinadorService:
             if usuario.get("rol") == "docente"
         ]
         return sorted(docentes, key=lambda docente: docente["nombre"].lower())
+
 
     def __construir(self, datos, id_horario=None, estado="activo"):
         constructor = (
@@ -142,7 +145,6 @@ class CoordinadorService:
 
 
     def __validar(self, horario):
-        """Las mismas reglas al crear y al modificar, en este orden."""
         self.__validar_referencias(horario)
         self.__validar_periodo_activo(horario)
         self.__validar_jornada(horario)
@@ -180,9 +182,7 @@ class CoordinadorService:
         fin = configuracion.hora_fin_clases
         for tiempo in horario.tiempos:
             if tiempo.hora_inicio < inicio or tiempo.hora_fin > fin:
-                raise ValueError(
-                    f"Las clases deben estar entre las {inicio} y las {fin}."
-                )
+                raise ValueError(f"Las clases deben estar entre las {inicio} y las {fin}.")
 
 
     def __validar_duplicado(self, horario):

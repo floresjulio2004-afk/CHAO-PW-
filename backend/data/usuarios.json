@@ -8,7 +8,8 @@
         "contrasena_hash": "scrypt:32768:8:1$liG1u5ORWJ0TEXJI$7d3329ba97ee8cc1c6252f09c456e49a6a186d8ebb13efce765648afba095ad1246d089a942a8a504f79c23c35b0d60f32eb0ebff807b2277f6a526bd2e9dae8",
         "id_carrera": "CAR-SOF",
         "id_nivel": "NIV-3",
-        "id_paralelo": "PAR-A"
+        "id_paralelo": "PAR-A",
+        "tema": "oscuro"
     },
     {
         "id_usuario": "USR-1b01947a-9e56-496f-acf0-60b5f1c67aaf",
@@ -32,7 +33,8 @@
         "cedula": "1310005544",
         "correo": "a1310005544@live.uleam.edu.ec",
         "rol": "administrador",
-        "contrasena_hash": "scrypt:32768:8:1$liG1u5ORWJ0TEXJI$7d3329ba97ee8cc1c6252f09c456e49a6a186d8ebb13efce765648afba095ad1246d089a942a8a504f79c23c35b0d60f32eb0ebff807b2277f6a526bd2e9dae8"
+        "contrasena_hash": "scrypt:32768:8:1$liG1u5ORWJ0TEXJI$7d3329ba97ee8cc1c6252f09c456e49a6a186d8ebb13efce765648afba095ad1246d089a942a8a504f79c23c35b0d60f32eb0ebff807b2277f6a526bd2e9dae8",
+        "tema": "oscuro"
     },
     {
         "id_usuario": "USR-752e14f4-421b-4d90-b86e-261f50621182",

@@ -153,6 +153,7 @@ class DocenteService:
         self.__validar_id(id_docente)
         return self.__incidencia_service.consultar_de_docente(id_docente)
 
+
     def __horarios_activos(self, id_docente):
         activos = {
             periodo.id_periodo

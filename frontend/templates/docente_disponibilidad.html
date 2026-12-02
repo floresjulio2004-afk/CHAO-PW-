@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titulo %}Mi disponibilidad | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('docente.inicio') }}">← Volver al perfil</a>
+
+<section>
+    <h2>Mi disponibilidad</h2>
+    <p>Docente: <strong>{{ nombre }}</strong></p>
+    <p>Jornada de clases: de {{ disponibilidad.inicio }} a {{ disponibilidad.fin }}. Se consideran tus clases del período activo.</p>
+</section>
+
+<section class="panel">
+    <div class="tabla-scroll">
+        <table class="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>Día</th>
+                    <th>Horas libres</th>
+                    <th>Clases que impartes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in disponibilidad.dias %}
+                <tr>
+                    <td>{{ d.dia }}</td>
+                    <td>{% for l in d.libres %}{{ l }}<br>{% else %}Sin horas libres{% endfor %}</td>
+                    <td>{% for o in d.ocupadas %}{{ o }}<br>{% else %}—{% endfor %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

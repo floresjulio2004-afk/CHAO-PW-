@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}Incidencias | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('docente.inicio') }}">← Volver al perfil</a>
+
+<section>
+    <h2>Incidencias</h2>
+    <p>Docente: <strong>{{ nombre }}</strong></p>
+
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ categoria }}">{{ mensaje }}</p>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <h3>Reportar una incidencia</h3>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" class="formulario-usuario">
+        <label for="tipo">Tipo</label>
+        <select id="tipo" name="tipo" required>
+            <option value="">Elige un tipo</option>
+            {% for t in tipos %}
+            <option value="{{ t }}" {% if formulario.get('tipo') == t %}selected{% endif %}>{{ t|capitalize }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="descripcion">Descripción (máximo 500 caracteres)</label>
+        <textarea id="descripcion" name="descripcion" rows="4" maxlength="500" required>{{ formulario.get('descripcion', '') }}</textarea>
+
+        <button type="submit">Reportar incidencia</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Mis incidencias ({{ incidencias|length }})</h3>
+
+    {% if incidencias %}
+    <div class="tabla-scroll">
+        <table class="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in incidencias %}
+                <tr>
+                    <td>{{ i.fecha }}</td>
+                    <td>{{ i.tipo }}</td>
+                    <td>{{ i.descripcion }}</td>
+                    <td><span class="estado estado-{{ i.estado }}">{{ i.estado_etiqueta }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Aún no has reportado incidencias.</p>
+    {% endif %}
+</section>
+{% endblock %}

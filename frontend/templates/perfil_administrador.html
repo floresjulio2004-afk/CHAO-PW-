@@ -5,13 +5,16 @@
 <section>
     <h2>Perfil de administrador</h2>
     <p>Bienvenido, <strong>{{ nombre }}</strong></p>
-    <a class="salir" href="{{ url_for('logout') }}">Cerrar sesión</a>
 </section>
 
 <section>
     <a class="opcion" href="{{ url_for('admin_usuarios.gestionar') }}">
         <h3>Gestión de usuarios</h3>
-        <p>Crea, consulta y elimina usuarios de cualquier rol.</p>
+        <p>Crea, consulta, edita y elimina usuarios de cualquier rol, y restablece contraseñas.</p>
+    </a>
+    <a class="opcion" href="{{ url_for('admin_sistema.gestionar') }}">
+        <h3>Configuración e información del sistema</h3>
+        <p>Cambia los ajustes generales y consulta un resumen del sistema.</p>
     </a>
 </section>
 {% endblock %}

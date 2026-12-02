@@ -6,6 +6,5 @@ class Administrador(Usuario):
         super().__init__(None, nombre, cedula, correo, contrasena_hash, "administrador")
 
 
-    def personalizar_interfaz(self, tema):
-        self.tema = tema
-        return self.tema
+    def datos_adicionales(self):
+        return {}

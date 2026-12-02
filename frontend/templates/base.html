@@ -3,14 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{% block titulo %}C.H.A.O.{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
     {% block estilos %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tema.css') }}">
+    <script src="{{ url_for('static', filename='js/seguridad.js') }}" defer></script>
 </head>
-<body>
+<body class="{{ tema_css }}">
     <header>
         <h1>C.H.A.O.</h1>
         <p>Sistema de Control de Horarios Académicos Organizados</p>
+        <p>{{ nombre_institucion }}</p>
+        {% if session.get('rol') %}
+        <div class="barra-cuenta">
+            <a href="{{ url_for('cuenta.contrasena') }}">Cambiar contraseña</a>
+            <form method="post" action="{{ url_for('tema.cambiar') }}" class="selector-tema">
+                <input type="hidden" name="tema" value="{{ tema_siguiente.nombre }}">
+                <button type="submit">Tema {{ tema_siguiente.etiqueta|lower }}</button>
+            </form>
+            <form method="post" action="{{ url_for('logout') }}" class="selector-tema">
+                <button type="submit">Cerrar sesión</button>
+            </form>
+        </div>
+        {% endif %}
     </header>
 
     <main>
@@ -20,5 +36,6 @@
     <footer>
         <p>C.H.A.O. — Lo que es un Chaos en Ingles, ahora solo es un chao</p>
     </footer>
+    {% block scripts %}{% endblock %}
 </body>
 </html>

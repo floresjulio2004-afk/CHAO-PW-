@@ -21,8 +21,3 @@ class Docente(Usuario):
 
     def datos_adicionales(self):
         return {"especialidad": self.especialidad}
-
-
-    def personalizar_interfaz(self, tema):
-        self.tema = tema
-        return self.tema

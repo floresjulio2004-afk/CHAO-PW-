@@ -28,7 +28,6 @@ header p {
     color: #dce7f5;
 }
 
-/* Contenido principal */
 main {
     width: 90%;
     max-width: 1100px;
@@ -43,7 +42,6 @@ section > h2 {
     color: #966161;
 }
 
-/* Módulos */
 article {
     background-color: rgb(155, 229, 178);
     border: 1px solid #e0e5ec;
@@ -133,6 +131,7 @@ footer {
     padding: 22px;
     text-decoration: none;
     color: #243047;
+    margin-bottom: 15px;
 }
 
 .opcion:hover {

@@ -17,7 +17,6 @@ class IncidenciaService:
         docente = self.__usuario_repository.obtener_por_id(id_docente)
         if not docente or docente.get("rol") != "docente":
             raise ValueError("Solo un docente puede reportar incidencias.")
-        # Al crear el objeto, los setters validan descripción y tipo.
         incidencia = Incidencia(
             f"INC-{uuid.uuid4()}",
             id_docente,
@@ -43,6 +42,7 @@ class IncidenciaService:
             raise ValueError("No se encontró la incidencia.")
         incidencia.avanzar()  # Si ya está resuelta, lanza ValueError.
         return self.__incidencia_repository.actualizar(incidencia)
+
 
     def __vistas(self, incidencias):
         docentes = {

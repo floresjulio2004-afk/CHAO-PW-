@@ -3,8 +3,10 @@ from factories.creador_usuario import CreadorUsuario
 
 
 class AdministradorService:
-    def __init__(self, usuario_repository, facultad_repository, carrera_repository, nivel_repository, paralelo_repository):
+    def __init__(self, usuario_repository, horario_repository, incidencia_repository, facultad_repository, carrera_repository, nivel_repository, paralelo_repository):
         self.__usuario_repository = usuario_repository
+        self.__horario_repository = horario_repository
+        self.__incidencia_repository = incidencia_repository
         self.__facultad_repository = facultad_repository
         self.__carrera_repository = carrera_repository
         self.__nivel_repository = nivel_repository
@@ -22,7 +24,7 @@ class AdministradorService:
         self.__validar_referencias(usuario.datos_adicionales())
         return self.__usuario_repository.guardar(usuario)
 
-        
+
     def crear_usuario_desde_fabrica(self, fabrica, nombre, cedula, correo, contrasena_hash, **datos):
         if not isinstance(fabrica, CreadorUsuario):
             raise TypeError("La fábrica debe implementar CreadorUsuario.")
@@ -38,6 +40,17 @@ class AdministradorService:
 
     def consultar_usuarios(self):
         return self.__usuario_repository.obtener_todos()
+
+
+    def consultar_usuario(self, id_usuario):
+        usuario = self.__usuario_repository.obtener_por_id(id_usuario)
+        if usuario is None:
+            return None
+        return {
+            campo: valor
+            for campo, valor in usuario.items()
+            if campo != "contrasena_hash"
+        }
 
 
     def consultar_usuarios_con_detalle(self):
@@ -69,11 +82,49 @@ class AdministradorService:
         return vistas
 
 
-    def modificar_usuario(self, id_usuario, datos):
-        return self.__usuario_repository.actualizar(id_usuario, datos)
+    def modificar_usuario(self, id_usuario, fabrica, nombre, cedula, correo, **datos):
+        if not isinstance(fabrica, CreadorUsuario):
+            raise TypeError("La fábrica debe implementar CreadorUsuario.")
+        actual = self.__usuario_repository.obtener_por_id(id_usuario)
+        if actual is None:
+            raise ValueError("No se encontró el usuario.")
+        temporal = fabrica.crear_usuario(
+            nombre,
+            cedula,
+            correo,
+            actual["contrasena_hash"],
+            **datos
+        )
+        self.__validar_referencias(temporal.datos_adicionales())
+        nuevos_datos = {
+            "nombre": temporal.nombre,
+            "cedula": temporal.cedula,
+            "correo": temporal.correo,
+            **temporal.datos_adicionales()
+        }
+        return self.__usuario_repository.actualizar(id_usuario, nuevos_datos)
 
 
     def eliminar_usuario(self, id_usuario):
+        usuario = self.__usuario_repository.obtener_por_id(id_usuario)
+        if usuario is None:
+            return False
+        if usuario.get("rol") == "administrador":
+            administradores = [
+                otro for otro in self.__usuario_repository.obtener_todos()
+                if otro.get("rol") == "administrador"
+            ]
+            if len(administradores) <= 1:
+                raise ValueError("No se puede eliminar al único administrador.")
+        if usuario.get("rol") == "docente":
+            if self.__horario_repository.obtener_por_docente(id_usuario):
+                raise ValueError(
+                    "El docente tiene horarios asignados. Elimina primero esos horarios."
+                )
+            if self.__incidencia_repository.obtener_por_docente(id_usuario):
+                raise ValueError(
+                    "El docente tiene incidencias registradas y no se puede eliminar."
+                )
         return self.__usuario_repository.eliminar(id_usuario)
 
 
@@ -88,7 +139,7 @@ class AdministradorService:
     def consultar_niveles(self):
         return self.__nivel_repository.obtener_todos()
 
-    
+
     def consultar_paralelos(self):
         return self.__paralelo_repository.obtener_todos()
 
@@ -98,7 +149,7 @@ class AdministradorService:
             if campo in datos and repositorio.obtener_por_id(datos[campo]) is None:
                 raise ValueError(f"La opción elegida para {nombre} no existe.")
 
-    
+
     @staticmethod
     def __detalle(usuario, carreras, niveles, paralelos):
         if usuario.get("rol") == "estudiante":
