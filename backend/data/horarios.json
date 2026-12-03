@@ -77,28 +77,10 @@
         "observacion": "",
         "tiempos": [
             {
-                "id_tiempo": "TMP-090b15a3-03f6-4444-b4a2-bfddb7abd70b",
+                "id_tiempo": "TMP-08a25861-f97a-4e92-89f0-7372b4317be4",
                 "dia": "Miércoles",
                 "hora_inicio": "09:00",
                 "hora_fin": "11:00",
-                "id_aula": "301"
-            }
-        ]
-    },
-    {
-        "id_horario": "HOR-ced86ec1-e362-4c59-bb7a-188d59b22dc9",
-        "id_asignatura": "ASG-MOO",
-        "id_paralelo": "PAR-B",
-        "id_periodo": "PER-2026-2",
-        "id_docente": "USR-d90ef89e-957e-453b-8599-d60ac7161e74",
-        "estado": "activo",
-        "observacion": "",
-        "tiempos": [
-            {
-                "id_tiempo": "TMP-73ca9023-532c-40ee-9978-5f31663fea96",
-                "dia": "Lunes",
-                "hora_inicio": "07:00",
-                "hora_fin": "09:00",
                 "id_aula": "301"
             }
         ]
