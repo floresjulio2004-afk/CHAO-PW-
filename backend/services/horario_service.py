@@ -109,5 +109,5 @@ class HorarioService:
     def __mensaje(prefijo, tiempo, materia):
         return (
             f"{prefijo} el {tiempo.dia} de "
-            f"{tiempo.hora_inicio} a {tiempo.hora_fin} ({materia})."
+            f"{tiempo.hora_inicio} a {tiempo.hora_fin}."
         )

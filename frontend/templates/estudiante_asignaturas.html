@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Mis asignaturas | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('estudiante.inicio') }}">← Volver al perfil</a>
+
+<section>
+    <h2>Mis asignaturas</h2>
+    <p>Estudiante: <strong>{{ nombre }}</strong></p>
+</section>
+
+<section class="panel">
+    {% if asignaturas %}
+    <div class="tabla-scroll">
+        <table class="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Asignatura</th>
+                    <th>Créditos</th>
+                    <th>Docente</th>
+                    <th>Sesiones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in asignaturas %}
+                <tr>
+                    <td>{{ a.codigo }}</td>
+                    <td>{{ a.nombre }}{% if a.observacion %}<br><small>{{ a.observacion }}</small>{% endif %}</td>
+                    <td>{{ a.creditos }}</td>
+                    <td>{{ a.docente }}</td>
+                    <td>{% for s in a.sesiones %}{{ s }}<br>{% endfor %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Aún no tienes asignaturas porque tu paralelo no tiene horarios.</p>
+    {% endif %}
+</section>
+{% endblock %}

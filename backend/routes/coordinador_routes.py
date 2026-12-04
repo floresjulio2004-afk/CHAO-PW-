@@ -112,7 +112,6 @@ def crear_blueprint_coordinador(coordinador_facade):
             }
             for tiempo in horario["tiempos"]
         ]
-       
         formulario["filas"] = completar_filas(filas_actuales + [fila_vacia()])
         if request.method == "POST":
             filas = leer_filas(request.form)

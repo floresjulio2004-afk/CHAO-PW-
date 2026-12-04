@@ -16,10 +16,7 @@ class Estudiante(Usuario):
 
     @id_carrera.setter
     def id_carrera(self, id_carrera):
-        self.__id_carrera = self.__validar_id(
-            id_carrera,
-            "La carrera del estudiante no puede quedar vacia."
-        )
+        self.__id_carrera = self.__validar_id(id_carrera, "La carrera del estudiante no puede quedar vacía.")
 
 
     @property
@@ -29,10 +26,7 @@ class Estudiante(Usuario):
 
     @id_nivel.setter
     def id_nivel(self, id_nivel):
-        self.__id_nivel = self.__validar_id(
-            id_nivel,
-            "El nivel del estudiante no puede quedar vacio."
-        )
+        self.__id_nivel = self.__validar_id(id_nivel, "El nivel del estudiante no puede quedar vacío.")
 
 
     @property
@@ -42,10 +36,7 @@ class Estudiante(Usuario):
 
     @id_paralelo.setter
     def id_paralelo(self, id_paralelo):
-        self.__id_paralelo = self.__validar_id(
-            id_paralelo,
-            "El paralelo del estudiante no puede quedar vacio."
-        )
+        self.__id_paralelo = self.__validar_id(id_paralelo, "El paralelo del estudiante no puede quedar vacío.")
 
 
     @staticmethod
@@ -61,8 +52,3 @@ class Estudiante(Usuario):
             "id_nivel": self.id_nivel,
             "id_paralelo": self.id_paralelo
         }
-
-
-    def personalizar_interfaz(self, tema):
-        self.tema = tema
-        return self.tema

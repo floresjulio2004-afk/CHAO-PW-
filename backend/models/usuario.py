@@ -1,10 +1,8 @@
 import uuid
-import re
 from abc import ABC, abstractmethod
 
-class Usuario(ABC):
-    TEMAS= ("claro","oscuro")
 
+class Usuario(ABC):
     def __init__(self, id_usuario, nombre, cedula, correo, contrasena_hash, rol):
         if id_usuario is None:
             id_usuario = f"USR-{uuid.uuid4()}"
@@ -18,46 +16,39 @@ class Usuario(ABC):
         self.__rol = rol
         self.tema = "claro"
 
+
     @property
     def id_usuario(self):
         return self.__id_usuario
+
 
     @property
     def nombre(self):
         return self.__nombre
 
+
     @nombre.setter
     def nombre(self, nombre):
-        self.__nombre=self.estructurar_nombre(nombre)
+        if not isinstance(nombre, str) or not nombre.strip():
+            raise ValueError("El nombre no puede quedar vacío.")
+        self.__nombre = nombre.strip()
 
-    @staticmethod
-    def estructurar_nombre(nombre):
-        if not isinstance(nombre,str)or not nombre.strip():
-            raise ValueError("El campo NOMBRE no puede quedar vacío. Tiene que llenarlo.")
-        return nombre.strip()
 
     @property
     def cedula(self):
         return self.__cedula
 
+
     @cedula.setter
     def cedula(self, cedula):
-        self.__cedula=self.validar_cedula(cedula)
+        if not isinstance(cedula, str) or not cedula.strip():
+            raise ValueError("La cédula no puede quedar vacía.")
+        cedula = cedula.strip()
+        if not (cedula.isascii() and cedula.isdigit() and len(cedula) == 10):
+            raise ValueError("La cédula debe tener exactamente 10 dígitos.")
+        self.__cedula = cedula
 
-    @staticmethod
-    def validar_cedula(cedula):
-        cedula=cedula.strip()if isinstance(cedula,str)else ""
-        if not re.fullmatch (r"[0-9]{10}",cedula):
-            raise ValueError("El campo CEDULA tiene que tener 10 caracteres numericos.")
-        codigo=int(cedula[:2])
-        if codigo not in range (1,25)and codigo != 30:
-            raise ValueError("El codigo inicial de la cedula no es valida. Ingrese un codigo válido")
-        productos=[int(digito)*(2-indice%2)for indice, digito in enumerate(cedula[:9])]
-        suma=sum(producto -9 if producto > 9 else producto for producto in productos)
-        if int (cedula[-1]!=(suma)%10):
-            raise ValueError("El digito verificador de la cedula no es valida. Ingrese un codigo válido")
-        return cedula
-        
+
     @property
     def correo(self):
         return self.__correo
@@ -65,41 +56,45 @@ class Usuario(ABC):
 
     @correo.setter
     def correo(self, correo):
-        self.__correo=self.estructurar_correo
+        if not isinstance(correo, str):
+            raise ValueError("El correo debe ser un texto válido.")
+        correo = correo.strip().lower()
+        usuario, _, dominio = correo.partition("@")
+        if not usuario or "." not in dominio:
+            raise ValueError("El correo no tiene un formato válido.")
+        self.__correo = correo
 
-    @staticmethod
-    def estructurar_correo(correo):
-        correo=correo.strip().lower()if isinstance(correo,str)else ""
-        if not re.fullmatch(r"[^@\s]+@[^@\s]+", correo):
-            raise ValueError ("Los caracteres no coinciden, el correo no es válido. " \
-            "Ingrese un correo válido.")
 
     @property
     def contrasena_hash(self):
         return self.__contrasena_hash
 
+
     @property
     def rol(self):
         return self.__rol
+
 
     @property
     def tema(self):
         return self.__tema
 
+
     @tema.setter
     def tema(self, tema):
-        self.__tema= self.estructurar_tema(tema)
+        if not isinstance(tema, str):
+            raise ValueError("El tema debe ser un texto válido.")
+        tema = tema.strip().lower()
+        if tema not in ("claro", "oscuro"):
+            raise ValueError("El tema debe ser claro u oscuro.")
+        self.__tema = tema
 
-    @classmethod
-    def estructurar_tema(cls, tema):
-        tema=tema.strip().lower()if isinstance(tema, str)else ""
-        if tema not in cls.TEMAS:
-            raise ValueError ("El tema debe ser CLARO o OSCURO")
-        return tema
 
-    def datos_adicionales(self):
-        return {}
+    def personalizar_interfaz(self, tema):
+        self.tema = tema
+        return self.tema
+
 
     @abstractmethod
-    def personalizar_interfaz(self, tema):
+    def datos_adicionales(self):
         pass

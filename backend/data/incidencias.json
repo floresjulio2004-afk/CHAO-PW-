@@ -1,1 +1,18 @@
-[]
+[
+    {
+        "id_incidencia": "INC-f1aae497-61f8-4ebe-9435-d1d0ed591372",
+        "id_docente": "USR-1b01947a-9e56-496f-acf0-60b5f1c67aaf",
+        "descripcion": "El proyector del aula 102 no enciende",
+        "fecha": "2026-12-03T01:50:43",
+        "tipo": "aula",
+        "estado": "resuelta"
+    },
+    {
+        "id_incidencia": "INC-cbeb33c7-bf77-4a89-97de-75d0b17334dd",
+        "id_docente": "USR-1b01947a-9e56-496f-acf0-60b5f1c67aaf",
+        "descripcion": "El proyecto de la aula 1000 se daño",
+        "fecha": "2026-12-03T01:53:03",
+        "tipo": "aula",
+        "estado": "pendiente"
+    }
+]

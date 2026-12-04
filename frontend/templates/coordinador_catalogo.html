@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block titulo %}{{ servicio.titulo }} | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('coordinador') }}">← Volver al perfil</a>
+
+<section>
+    <h2>{{ servicio.titulo }}</h2>
+    <p>Coordinador: <strong>{{ nombre }}</strong></p>
+
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ categoria }}">{{ mensaje }}</p>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <h3>Crear {{ servicio.nombre_singular }}</h3>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" class="formulario-usuario">
+        {% for c in servicio.campos %}
+        <label for="{{ c.nombre }}">{{ c.etiqueta }}</label>
+        {% if c.tipo == 'select' %}
+        <select id="{{ c.nombre }}" name="{{ c.nombre }}" required>
+            <option value="">Elige una opción</option>
+            {% for o in c.opciones %}
+            <option value="{{ o }}" {% if formulario.get(c.nombre) == o %}selected{% endif %}>{{ o|capitalize }}</option>
+            {% endfor %}
+        </select>
+        {% else %}
+        <input type="{{ c.tipo }}" id="{{ c.nombre }}" name="{{ c.nombre }}" value="{{ formulario.get(c.nombre, '') }}" placeholder="{{ c.ayuda }}" {% if c.tipo == 'number' %}min="1" step="1"{% endif %} required>
+        {% endif %}
+        {% endfor %}
+
+        <button type="submit">Crear {{ servicio.nombre_singular }}</button>
+    </form>
+</section>
+
+<section class="panel">
+    <h3>Registros ({{ registros|length }})</h3>
+
+    {% if registros %}
+    <div class="tabla-scroll">
+        <table class="tabla-usuarios">
+            <thead>
+                <tr>
+                    {% for c in servicio.campos %}<th>{{ c.etiqueta }}</th>{% endfor %}
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registros %}
+                <tr>
+                    {% for c in servicio.campos %}
+                    <td>{% if c.tipo == 'select' %}{{ r[c.nombre]|capitalize }}{% else %}{{ r[c.nombre] }}{% endif %}</td>
+                    {% endfor %}
+                    <td>
+                        <div class="acciones">
+                            <a class="btn-editar" href="{{ url_for('coord_catalogos.editar', clave=clave, id_registro=r['id']) }}">Editar</a>
+                            <form method="post" action="{{ url_for('coord_catalogos.eliminar', clave=clave, id_registro=r['id']) }}" onsubmit="return confirm('¿Eliminar este registro?');">
+                                <button type="submit" class="btn-eliminar">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Aún no hay registros.</p>
+    {% endif %}
+</section>
+{% endblock %}

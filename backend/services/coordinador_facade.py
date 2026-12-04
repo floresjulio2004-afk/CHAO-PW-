@@ -1,5 +1,4 @@
 class CoordinadorFacade:
-
     def __init__(self, horarios, asignaturas, aulas, paralelos, periodos, incidencias):
         self.__horarios = horarios
         self.__incidencias = incidencias

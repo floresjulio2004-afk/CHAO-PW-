@@ -34,7 +34,7 @@
         <label for="nombre">Nombre completo</label>
         <input type="text" id="nombre" name="nombre" value="{{ formulario.get('nombre', '') }}" required>
 
-        <label for="cedula">Cédula</label>
+        <label for="cedula">Cédula (10 dígitos)</label>
         <input type="text" id="cedula" name="cedula" value="{{ formulario.get('cedula', '') }}" inputmode="numeric" required>
 
         <label for="correo">Correo institucional</label>
@@ -102,9 +102,12 @@
                     <td><span class="rol rol-{{ u.rol }}">{{ u.rol|capitalize }}</span></td>
                     <td>{{ u.detalle }}</td>
                     <td>
-                        <form method="post" action="{{ url_for('admin_usuarios.eliminar', id_usuario=u.id_usuario) }}" onsubmit="return confirm('¿Eliminar este usuario?');">
-                            <button type="submit" class="btn-eliminar">Eliminar</button>
-                        </form>
+                        <div class="acciones">
+                            <a class="btn-editar" href="{{ url_for('admin_usuarios.editar', id_usuario=u.id_usuario) }}">Editar</a>
+                            <form method="post" action="{{ url_for('admin_usuarios.eliminar', id_usuario=u.id_usuario) }}" onsubmit="return confirm('¿Eliminar este usuario?');">
+                                <button type="submit" class="btn-eliminar">Eliminar</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}
@@ -112,17 +115,8 @@
         </table>
     </div>
 </section>
+{% endblock %}
 
-<script>
-    const selectorRol = document.getElementById("rol");
-
-    function actualizarCampos() {
-        const rol = selectorRol.value;
-        document.getElementById("campo-estudiante").hidden = rol !== "estudiante";
-        document.getElementById("campo-especialidad").hidden = rol !== "docente";
-    }
-
-    selectorRol.addEventListener("change", actualizarCampos);
-    actualizarCampos();
-</script>
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin_usuarios.js') }}" defer></script>
 {% endblock %}

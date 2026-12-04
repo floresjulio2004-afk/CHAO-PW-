@@ -1,8 +1,8 @@
-/* Horario del estudiante */
 .volver {
     display: inline-block;
     margin-bottom: 15px;
-    color: white;
+    color: #1d8049;
+    font-weight: bold;
     text-decoration: none;
 }
 
@@ -61,7 +61,6 @@ table.horario {
 .color-3 { background-color: #fce7f3; }
 .color-4 { background-color: #ede9fe; }
 
-/* Información de la clase */
 .detalle {
     background-color: white;
     color: #243047;

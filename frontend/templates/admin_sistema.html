@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Configuración del sistema | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('administrador') }}">← Volver al perfil</a>
+
+<section>
+    <h2>Configuración e información del sistema</h2>
+    <p>Administrador: <strong>{{ nombre }}</strong></p>
+
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ categoria }}">{{ mensaje }}</p>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <h3>Información general</h3>
+    <div class="tabla-scroll">
+        <table class="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for etiqueta, valor in informacion.items() %}
+                <tr>
+                    <td>{{ etiqueta }}</td>
+                    <td>{{ valor }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <h3>Configuración general</h3>
+
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="post" class="formulario-usuario">
+        <label for="nombre_institucion">Nombre de la institución</label>
+        <input type="text" id="nombre_institucion" name="nombre_institucion" value="{{ formulario.get('nombre_institucion', '') }}" required>
+
+        <label for="hora_inicio_clases">Hora en que empiezan las clases</label>
+        <input type="time" id="hora_inicio_clases" name="hora_inicio_clases" value="{{ formulario.get('hora_inicio_clases', '') }}" required>
+
+        <label for="hora_fin_clases">Hora en que terminan las clases</label>
+        <input type="time" id="hora_fin_clases" name="hora_fin_clases" value="{{ formulario.get('hora_fin_clases', '') }}" required>
+
+        <button type="submit">Guardar configuración</button>
+    </form>
+</section>
+{% endblock %}

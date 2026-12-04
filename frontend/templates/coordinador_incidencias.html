@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Incidencias | C.H.A.O.{% endblock %}
+{% block estilos %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block contenido %}
+<a class="volver" href="{{ url_for('coordinador') }}">← Volver al perfil</a>
+
+<section>
+    <h2>Incidencias reportadas</h2>
+    <p>Coordinador: <strong>{{ nombre }}</strong></p>
+
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ categoria }}">{{ mensaje }}</p>
+    {% endfor %}
+</section>
+
+<section class="panel">
+    <h3>Incidencias ({{ incidencias|length }})</h3>
+
+    {% if incidencias %}
+    <div class="tabla-scroll">
+        <table class="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Docente</th>
+                    <th>Tipo</th>
+                    <th>Descripción</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in incidencias %}
+                <tr>
+                    <td>{{ i.fecha }}</td>
+                    <td>{{ i.docente }}</td>
+                    <td>{{ i.tipo }}</td>
+                    <td>{{ i.descripcion }}</td>
+                    <td><span class="estado estado-{{ i.estado }}">{{ i.estado_etiqueta }}</span></td>
+                    <td>
+                        {% if i.accion %}
+                        <form method="post" action="{{ url_for('coord_incidencias.avanzar', id_incidencia=i.id) }}">
+                            <button type="submit" class="btn-estado">{{ i.accion }}</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Aún no hay incidencias reportadas.</p>
+    {% endif %}
+</section>
+{% endblock %}

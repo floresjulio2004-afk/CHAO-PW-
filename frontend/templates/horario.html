@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block contenido %}
-<a class="volver" href="{{ url_for('estudiante') }}">← Volver al perfil</a>
+<a class="volver" href="{{ url_for('estudiante.inicio') }}">← Volver al perfil</a>
 
 <section>
     <h2>Mi horario estudiantil</h2>
@@ -29,7 +29,7 @@
                     {% set c = grilla.get((dia, inicio, fin)) %}
                     <td>
                         {% if c %}
-                        <a class="clase color-{{ c['color'] }}" href="{{ url_for('estudiante_clase', id_clase=c['id']) }}">
+                        <a class="clase color-{{ c['color'] }}" href="{{ url_for('estudiante.clase', id_clase=c['id']) }}">
                             <strong>{{ c['asignatura'] }}</strong>
                             <span>Aula {{ c['codigo_aula'] }}</span>
                         </a>

@@ -29,74 +29,7 @@
     <p class="error">{{ error }}</p>
     {% endif %}
 
-    <form method="post" class="formulario-horario">
-        <div class="cuadricula">
-            <div>
-                <label for="id_asignatura">Asignatura</label>
-                <select id="id_asignatura" name="id_asignatura" required>
-                    <option value="">Elige una asignatura</option>
-                    {% for a in asignaturas %}
-                    <option value="{{ a.id_asignatura }}" {% if formulario.get('id_asignatura') == a.id_asignatura %}selected{% endif %}>{{ a.nombre }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div>
-                <label for="id_paralelo">Paralelo</label>
-                <select id="id_paralelo" name="id_paralelo" required>
-                    <option value="">Elige un paralelo</option>
-                    {% for p in paralelos %}
-                    <option value="{{ p.id_paralelo }}" {% if formulario.get('id_paralelo') == p.id_paralelo %}selected{% endif %}>Paralelo {{ p.nombre }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div>
-                <label for="id_periodo">Periodo académico</label>
-                <select id="id_periodo" name="id_periodo" required>
-                    <option value="">Elige un periodo</option>
-                    {% for pe in periodos %}
-                    <option value="{{ pe.id_periodo }}" {% if formulario.get('id_periodo') == pe.id_periodo %}selected{% endif %}>{{ pe.nombre }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-
-            <div>
-                <label for="id_docente">Docente</label>
-                <select id="id_docente" name="id_docente" required>
-                    <option value="">Elige un docente</option>
-                    {% for d in docentes %}
-                    <option value="{{ d.id_usuario }}" {% if formulario.get('id_docente') == d.id_usuario %}selected{% endif %}>{{ d.nombre }}</option>
-                    {% endfor %}
-                </select>
-            </div>
-        </div>
-
-        <h4>Sesiones (llena al menos una)</h4>
-        {% for fila in formulario['filas'] %}
-        <div class="fila-sesion">
-            <select name="dia" aria-label="Día">
-                <option value="">Día</option>
-                {% for d in dias %}
-                <option value="{{ d }}" {% if fila['dia'] == d %}selected{% endif %}>{{ d }}</option>
-                {% endfor %}
-            </select>
-            <input type="time" name="hora_inicio" value="{{ fila['hora_inicio'] }}" aria-label="Hora de inicio">
-            <input type="time" name="hora_fin" value="{{ fila['hora_fin'] }}" aria-label="Hora de fin">
-            <select name="aula" aria-label="Aula">
-                <option value="">Aula</option>
-                {% for au in aulas %}
-                <option value="{{ au.id_aula }}" {% if fila['aula'] == au.id_aula %}selected{% endif %}>{{ au.id_aula }} · {{ au.nombre }}</option>
-                {% endfor %}
-            </select>
-        </div>
-        {% endfor %}
-
-        <label for="observacion">Observación (opcional)</label>
-        <input type="text" id="observacion" name="observacion" value="{{ formulario.get('observacion', '') }}">
-
-        <button type="submit">Crear horario</button>
-    </form>
+    {% include "_form_horario.html" %}
 </section>
 
 <section class="panel">
@@ -130,9 +63,12 @@
                     </td>
                     <td>{{ h['estudiantes'] }}</td>
                     <td>
-                        <form method="post" action="{{ url_for('coord_horarios.eliminar', id_horario=h['id_horario']) }}" onsubmit="return confirm('¿Eliminar este horario?');">
-                            <button type="submit" class="btn-eliminar">Eliminar</button>
-                        </form>
+                        <div class="acciones">
+                            <a class="btn-editar" href="{{ url_for('coord_horarios.editar', id_horario=h['id_horario']) }}">Editar</a>
+                            <form method="post" action="{{ url_for('coord_horarios.eliminar', id_horario=h['id_horario']) }}" onsubmit="return confirm('¿Eliminar este horario?');">
+                                <button type="submit" class="btn-eliminar">Eliminar</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
                 {% endfor %}

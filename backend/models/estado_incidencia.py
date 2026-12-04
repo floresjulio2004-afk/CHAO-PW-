@@ -2,10 +2,9 @@ from abc import ABC, abstractmethod
 
 
 class EstadoIncidencia(ABC):
-    
     nombre = ""
     etiqueta = ""
-    accion = None  
+    accion = None
 
 
     @abstractmethod

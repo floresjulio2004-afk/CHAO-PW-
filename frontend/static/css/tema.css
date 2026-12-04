@@ -1,0 +1,110 @@
+.selector-tema {
+    margin-top: 12px;
+}
+
+.selector-tema button {
+    padding: 6px 14px;
+    background-color: transparent;
+    color: white;
+    border: 1px solid white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.selector-tema button:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+body.tema-oscuro {
+    background-color: #121820;
+    color: #c9d6cf;
+}
+
+body.tema-oscuro section > h2 {
+    color: #9be5b2;
+}
+
+body.tema-oscuro article {
+    background-color: #1f3a2c;
+    border-color: #2c4a3a;
+    color: #d7e8de;
+}
+
+body.tema-oscuro article h3 {
+    color: #e6f2ea;
+}
+
+body.tema-oscuro .panel,
+body.tema-oscuro .login,
+body.tema-oscuro .opcion,
+body.tema-oscuro .detalle,
+body.tema-oscuro table.horario {
+    background-color: #1c242e;
+    border-color: #2f3b48;
+    color: #e1e8ee;
+}
+
+body.tema-oscuro .panel h3,
+body.tema-oscuro .opcion h3,
+body.tema-oscuro .tabla-usuarios th,
+body.tema-oscuro .tabla-horarios th,
+body.tema-oscuro .detalle span,
+body.tema-oscuro .volver {
+    color: #5fd38d;
+}
+
+body.tema-oscuro .tabla-usuarios th,
+body.tema-oscuro .tabla-usuarios td,
+body.tema-oscuro .tabla-horarios th,
+body.tema-oscuro .tabla-horarios td {
+    border-bottom-color: #2f3b48;
+}
+
+body.tema-oscuro .horario th,
+body.tema-oscuro .horario td {
+    border-color: #2f3b48;
+}
+
+body.tema-oscuro .horario tbody th {
+    background-color: #232d39;
+}
+
+body.tema-oscuro input,
+body.tema-oscuro select {
+    background-color: #121820;
+    color: #e1e8ee;
+    border-color: #3a4757;
+}
+
+body.tema-oscuro .rol {
+    color: #243047;
+}
+
+body.tema-oscuro .aviso.ok {
+    background-color: #1d3a2a;
+    color: #8fe0ae;
+}
+
+body.tema-oscuro .aviso.error,
+body.tema-oscuro .error {
+    background-color: #3d1f1d;
+    color: #ffb4ab;
+}
+
+.barra-cuenta {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.barra-cuenta .selector-tema {
+    margin-top: 0;
+}
+
+.barra-cuenta a {
+    color: white;
+    font-size: 14px;
+}
